@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: api-gateway
+#  main:
+#    web-application-type: reactive
+  config:
+    import: 'configserver:http://localhost:8888'
+  cloud:
+    gateway:
+      server:
+        webflux:
+#          routes:
+#            - id: user-service
+#              uri: lb://user-service
+#              predicates:
+#                - Path=/users/**
+#              filters:
+#                - PrefixPath=/api/v1
+#
+#            - id: product-service
+#              uri: lb://product-service
+#              predicates:
+#                - Path=/products/**
+#              filters:
+          ##                - PrefixPath=/api/v1
+#
+#            - id: order-service
+#              uri: lb://order-service
+#              predicates:
+#                - Path=/orders/**
+#              filters:
+          ##                - PrefixPath=/api/v1
+
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

@@ -1,0 +1,11 @@
+rootProject.name = 'microservice-playground'
+include 'discovery-server'
+include 'config-server'
+include 'client-service'
+include 'common'
+include 'commons'
+include 'api-gateway'
+include 'user-service'
+include 'product-service'
+include 'order-service'
+
