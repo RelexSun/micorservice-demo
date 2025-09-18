@@ -15,10 +15,17 @@ spring:
         show_sql: true
         format_sql: true
 management:
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0  # trace 100% of requests
+    exporter:
+      zipkin:
+        base-url: http://localhost:9411
   endpoints:
     web:
       exposure:
-        include: refresh
+        include: "*"
 
 server:
   port: 9002

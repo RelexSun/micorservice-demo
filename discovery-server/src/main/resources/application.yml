@@ -4,8 +4,22 @@ spring:
   config:
     import: 'configserver:http://localhost:8888'
 
+
 management:
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0  # trace 100% of requests
+    exporter:
+      zipkin:
+        base-url: http://localhost:9411
   endpoints:
     web:
       exposure:
-        include: refresh
+        include: "*"
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+    healthcheck:
+      enabled: true

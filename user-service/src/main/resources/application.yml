@@ -15,10 +15,29 @@ spring:
         show_sql: true
         format_sql: true
 management:
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0  # trace 100% of requests
+    exporter:
+      zipkin:
+        base-url: http://localhost:9411
   endpoints:
     web:
       exposure:
-        include: refresh
+        include: "*"
+
+eureka:
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
 
 server:
   port: 9001
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs

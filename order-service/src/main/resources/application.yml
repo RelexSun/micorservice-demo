@@ -14,12 +14,67 @@ spring:
       hibernate:
         show_sql: true
         format_sql: true
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            loggerLevel: basic
+            dismiss404: false
+            connectTimeout: 3000
+            readTimeout: 5000
+      compression:
+        request:
+          enabled: true
+        response:
+          enabled: true
+      circuitbreaker:
+        enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      user-service:
+        wait-duration-in-open-state: 1m
+        permitted-number-of-calls-in-half-open-state: 3
+        sliding-window-type: count-based
+        sliding-window-size: 5
+        minimum-number-of-calls: 5
+        slow-call-duration-threshold: 10s
+        slow-call-rate-threshold: 60
+        failure-rate-threshold: 60
+        register-health-indicator: true
+
+  retry:
+    instances:
+      user-service:
+        max-attempts: 3
+        wait-duration: 5s
+  ratelimiter:
+    configs:
+      default:
+        timeoutDuration: 5s
+        limitForPeriod: 5
+        limit-refresh-period: 1s
 
 management:
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0  # trace 100% of requests
+    exporter:
+      zipkin:
+        base-url: http://localhost:9411
   endpoints:
     web:
       exposure:
-        include: refresh
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
 
 server:
   port: 9003

@@ -1,0 +1,52 @@
+services:
+  db-keycloak:
+    container_name: db-keycloak
+    image: postgres:latest
+    restart: always
+    ports:
+      - "5434:5432"
+    shm_size: 128mb
+    volumes:
+      - postgres_data-keycloak:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=123
+      - POSTGRES_USER=postgres
+      - POSTGRES_DB=auth
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  demo-keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: demo-keycloak
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db-keycloak:5432/auth
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: 123
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_PORT: 8081
+      KC_HOSTNAME_STRICT_BACKCHANNEL: "true"
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+      KC_LOG_LEVEL: info
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/health/ready" ]
+      interval: 15s
+      timeout: 2s
+      retries: 15
+      start_period: 40s
+    command: [ "start-dev", "--http-port", "8080", "--https-port", "8443" ]
+    depends_on:
+      db-keycloak:
+        condition: service_healthy
+    ports:
+      - "8081:8080"
+      - "8443:8443"
+
+volumes:
+  postgres_data-keycloak:

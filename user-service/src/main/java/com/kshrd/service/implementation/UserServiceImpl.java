@@ -1,6 +1,7 @@
 package com.kshrd.service.implementation;
 
 import com.kshrd.dto.request.UserRequest;
+import com.kshrd.exception.NotFoundException;
 import com.kshrd.model.User;
 import com.kshrd.repository.UserRepository;
 import com.kshrd.service.UserService;
@@ -29,7 +30,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public User getUserById(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
     }
 
     @Override

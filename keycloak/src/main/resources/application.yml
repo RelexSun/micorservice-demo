@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: keycloak-server
+
+eureka:
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+server:
+  port: 9095
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+keycloak:
+  realm: demo
+  endpoint: http://localhost:8081
+  application:
+    client-id: admin-client-id
+    client-secret: f4XANn0FpVC1oq6i0GMUhKXZH9W4mFHt

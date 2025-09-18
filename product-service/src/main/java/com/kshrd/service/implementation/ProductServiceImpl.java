@@ -1,6 +1,7 @@
 package com.kshrd.service.implementation;
 
 import com.kshrd.dto.request.ProductRequest;
+import com.kshrd.exception.NotFoundException;
 import com.kshrd.model.Product;
 import com.kshrd.repository.ProductRepository;
 import com.kshrd.service.ProductService;
@@ -29,7 +30,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Product getProductById(Long id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new NotFoundException("Product not found"));
     }
 
     @Override

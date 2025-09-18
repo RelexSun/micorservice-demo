@@ -9,37 +9,84 @@ spring:
     gateway:
       server:
         webflux:
-#          routes:
-#            - id: user-service
-#              uri: lb://user-service
-#              predicates:
-#                - Path=/users/**
-#              filters:
-#                - PrefixPath=/api/v1
-#
-#            - id: product-service
-#              uri: lb://product-service
-#              predicates:
-#                - Path=/products/**
-#              filters:
-          ##                - PrefixPath=/api/v1
-#
-#            - id: order-service
-#              uri: lb://order-service
-#              predicates:
-#                - Path=/orders/**
-#              filters:
-          ##                - PrefixPath=/api/v1
+          routes:
+            - id: user-service
+              uri: lb://user-service
+              predicates:
+                - Path=/user-service/v3/api-docs/**, /api/v1/users/**
+              filters:
+                - RewritePath=/user-service/(?<remaining>.*), /${remaining}
+#                - CircuitBreaker=myCircuitBreakerName, fallbackUri=forward:/fallback
 
-          discovery:
-            locator:
-              enabled: true
-              lower-case-service-id: true
+            - id: product-service
+              uri: lb://product-service
+              predicates:
+                - Path=/product-service/v3/api-docs/**, /api/v1/products/**
+
+              filters:
+                - RewritePath=/product-service/(?<remaining>.*), /${remaining}
+
+            - id: order-service
+              uri: lb://order-service
+              predicates:
+                - Path=/order-service/v3/api-docs/**, /api/v1/orders/**
+              filters:
+                - RewritePath=/order-service/(?<remaining>.*), /${remaining}
+#          default-filters:
+#            - CircuitBreaker=myCircuitBreakerName, fallbackUri=forward:/fallback
+
+
 logging:
   level:
-    org.springframework.cloud.gateway: DEBUG
+    org.springframework.cloud.gateway: ERROR
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: user-service
+        url: /user-service/v3/api-docs
+      - name: order-service
+        url: /order-service/v3/api-docs
 
 eureka:
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+management:
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0  # trace 100% of requests
+    exporter:
+      zipkin:
+        base-url: http://localhost:9411
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        register-health-indicator: true
+        sliding-window-size: 10
+        sliding-window-type: COUNT_BASED
+        failure-rate-threshold: 50
+        wait-duration-in-open-state:
+          seconds: 5
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+  timelimiter:
+    configs:
+      default:
+        timeout-duration:
+          seconds: 3
